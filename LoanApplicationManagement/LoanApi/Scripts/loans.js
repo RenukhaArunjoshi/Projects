@@ -138,9 +138,19 @@ form.addEventListener("submit", async event => {
     const updating = editing !== null;
     setBusy(true);
     try {
-        await request(updating ? "PUT" : "POST", editing, data);
+        const result = await request(updating ? "PUT" : "POST", editing, data);
+        if (!updating) {
+            if (!result || !Number.isInteger(result.Id) || result.Id <= 0) {
+                reset();
+                if (await load()) notify("Loan saved, but the confirmation page could not be opened.", true);
+                else notify("Loan saved, but confirmation and refresh failed. Check the dashboard before submitting again.", true);
+                return;
+            }
+            window.location.assign("LoanConfirmation.aspx?id=" + result.Id);
+            return;
+        }
         reset();
-        const success = updating ? "Loan updated successfully." : "Loan submitted successfully.";
+        const success = "Loan updated successfully.";
         if (await load()) notify(success);
         else notify(success + " Records could not be refreshed.", true);
     } catch (e) { notify(e.message, true); }

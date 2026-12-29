@@ -54,3 +54,19 @@ Request flow: Postman -> LoansController -> LoanRepository -> SQL Server -> JSON
 - Default.aspx calls the same REST endpoints through JavaScript fetch. No duplicate database logic.
 - Content/loans.css styles the responsive page; Scripts/loans.js handles API calls and validation messages.
 - If Visual Studio still opens /api/loans, set the Web project start page to Default.aspx.
+
+## Selenium browser test
+
+Start LoanApi in IIS Express with LocalDB ready. Open Selenium/pom.xml as a Maven project in IntelliJ, then run LoanApplicationTest with JDK 21 and Chrome. From a terminal with Maven available, run:
+
+```powershell
+mvn -f Selenium/pom.xml test
+```
+
+If IIS Express uses a different address, pass the matching base URL:
+
+```powershell
+mvn -f Selenium/pom.xml "-Dloan.baseUrl=http://localhost:51842" test
+```
+
+The test submits a fictional loan, verifies the confirmation page, and saves and checks the applicant details. Each run creates one fictional loan in LocalDB. The applicant details are kept in the browser session.
